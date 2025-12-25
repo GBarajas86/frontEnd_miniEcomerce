@@ -1,98 +1,104 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <title>E-commerce Simple</title>
+    <meta charset="UTF-8">
+    <title>E-commerce Simple</title>
 
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
+
 <body class="bg-gray-100">
 
-  <!-- NAVBAR CON DEGRADADO -->
-  <nav class="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 p-4 shadow-lg">
+<!-- NAVBAR -->
+<nav class="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white p-4 shadow-lg">
     <div class="container mx-auto flex justify-between items-center">
-      <h1 class="text-white text-2xl font-bold">Mi Tienda</h1>
-      <ul class="flex space-x-6 text-white font-medium">
-        <li><a href="#" class="hover:underline">Inicio</a></li>
-        <li><a href="#" class="hover:underline">Productos</a></li>
-        <li><a href="#" class="hover:underline">Carrito</a></li>
-      </ul>
+        <h1 class="text-xl font-bold">🛒 Mi Tienda</h1>
+
+        <div class="flex items-center gap-4">
+            <div class="text-sm">
+                <p class="font-semibold">Carrito</p>
+                <p id="cart-desc" class="text-xs">Vacío</p>
+            </div>
+
+            <div class="relative">
+                <span class="text-2xl">🛍️</span>
+                <span id="cart-count"
+                    class="absolute -top-2 -right-2 bg-red-500 text-xs rounded-full px-2">
+                    0
+                </span>
+            </div>
+        </div>
     </div>
-  </nav>
+</nav>
 
-  <!-- CONTENIDO -->
-  <main class="container mx-auto p-6">
+<!-- PRODUCTOS -->
+<main class="container mx-auto mt-10 p-4">
+    <h2 class="text-2xl font-bold mb-6 text-center">Productos</h2>
 
-    <h2 class="text-3xl font-bold mb-6 text-center">Productos</h2>
-
-    <!-- GRID DE PRODUCTOS -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-
-      <!-- PRODUCTO 1 -->
-      <div class="bg-white rounded-lg shadow p-4">
-        <img src="https://via.placeholder.com/300" class="rounded mb-4">
-        <h3 class="text-xl font-semibold">Producto 1</h3>
-        <p class="text-gray-600 mb-2">$250 MXN</p>
-        <button onclick="agregarAlCarrito('Producto 1', 250)"
-          class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700 w-full">
-          Agregar al carrito
-        </button>
-      </div>
-
-      <!-- PRODUCTO 2 -->
-      <div class="bg-white rounded-lg shadow p-4">
-        <img src="https://via.placeholder.com/300" class="rounded mb-4">
-        <h3 class="text-xl font-semibold">Producto 2</h3>
-        <p class="text-gray-600 mb-2">$180 MXN</p>
-        <button onclick="agregarAlCarrito('Producto 2', 180)"
-          class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700 w-full">
-          Agregar al carrito
-        </button>
-      </div>
-
-      <!-- PRODUCTO 3 -->
-      <div class="bg-white rounded-lg shadow p-4">
-        <img src="https://via.placeholder.com/300" class="rounded mb-4">
-        <h3 class="text-xl font-semibold">Producto 3</h3>
-        <p class="text-gray-600 mb-2">$320 MXN</p>
-        <button onclick="agregarAlCarrito('Producto 3', 320)"
-          class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700 w-full">
-          Agregar al carrito
-        </button>
-      </div>
-
+    <div id="products" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+        <!-- Productos generados con JS -->
     </div>
+</main>
 
-    <!-- CARRITO -->
-    <section class="mt-10 bg-white rounded-lg shadow p-6">
-      <h2 class="text-2xl font-bold mb-4">Carrito</h2>
+<script>
+    const products = [
+        { id: 1, name: "Laptop", price: 12000 },
+        { id: 2, name: "Audífonos", price: 800 },
+        { id: 3, name: "Teclado", price: 1500 },
+        { id: 4, name: "Mouse", price: 600 },
+        { id: 5, name: "Monitor", price: 4500 },
+        { id: 6, name: "Smartphone", price: 9000 }
+    ];
 
-      <ul id="carrito" class="mb-4"></ul>
+    let cart = [];
 
-      <p class="text-xl font-semibold">
-        Total: $<span id="total">0</span> MXN
-      </p>
-    </section>
+    const productsContainer = document.getElementById("products");
+    const cartCount = document.getElementById("cart-count");
+    const cartDesc = document.getElementById("cart-desc");
 
-  </main>
+    function renderProducts() {
+        products.forEach(product => {
+            const card = document.createElement("div");
+            card.className = "bg-white rounded-lg shadow-md p-4 flex flex-col";
 
-  <!-- JAVASCRIPT -->
-  <script>
-    let total = 0;
-    const carrito = document.getElementById("carrito");
-    const totalSpan = document.getElementById("total");
+            card.innerHTML = `
+                <img src="https://picsum.photos/300/200?random=${product.id}"
+                     class="rounded mb-4 h-40 object-cover">
 
-    function agregarAlCarrito(nombre, precio) {
-      const item = document.createElement("li");
-      item.textContent = `${nombre} - $${precio} MXN`;
-      item.classList.add("border-b", "py-2");
-      carrito.appendChild(item);
+                <h3 class="font-bold text-lg">${product.name}</h3>
+                <p class="text-gray-600 mb-4">$${product.price} MXN</p>
 
-      total += precio;
-      totalSpan.textContent = total;
+                <button
+                    onclick="addToCart(${product.id})"
+                    class="mt-auto bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded">
+                    Agregar al carrito
+                </button>
+            `;
+
+            productsContainer.appendChild(card);
+        });
     }
-  </script>
+
+    function addToCart(productId) {
+        const product = products.find(p => p.id === productId);
+        cart.push(product);
+        updateCart();
+    }
+
+    function updateCart() {
+        cartCount.textContent = cart.length;
+
+        if (cart.length === 0) {
+            cartDesc.textContent = "Vacío";
+        } else {
+            const lastItem = cart[cart.length - 1];
+            cartDesc.textContent = `${cart.length} item(s) - Último: ${lastItem.name}`;
+        }
+    }
+
+    renderProducts();
+</script>
 
 </body>
 </html>
